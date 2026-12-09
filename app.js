@@ -96,7 +96,7 @@ const wallMat=new THREE.MeshStandardMaterial({color:0xf7f4ee,roughness:.96,side:
 const wall=new THREE.Mesh(new THREE.CylinderGeometry(14,14,10.6,96,1,true),wallMat);
 wall.position.set(0,5.3,4);wall.receiveShadow=true;scene.add(wall);
 const partMat=new THREE.MeshStandardMaterial({color:0xf8f5ef,roughness:.96,side:THREE.DoubleSide});
-[[-11,-2.6,.95],[11.2,-3.4,-.95]].forEach(([x,z,ry])=>{
+[[-11.5,-2.6,.95],[12.5,-4.5,-.95]].forEach(([x,z,ry])=>{
   const part=new THREE.Mesh(new THREE.PlaneGeometry(8,9.6),partMat);
   part.position.set(x,4.8,z);part.rotation.y=ry;part.receiveShadow=true;scene.add(part);});
 /* pale glossy floor with soft colour reflections */
@@ -116,8 +116,8 @@ sky.rotation.x=Math.PI/2;sky.position.set(0,10.58,-1);scene.add(sky);
 
 /* placements: 01/02 on side partitions (foreground), 03–09 on the curved far wall */
 const PLACE=[
-  {x:-6.5,z:.4,rot:.92,pw:3.0},{x:6.7,z:-.2,rot:-.91,pw:3.2},
-  ...[44,30,15,0,-15,-30,-44].map(deg=>{const a=deg*Math.PI/180;
+  {x:-7.1,z:.2,rot:1.18,pw:3.5},{x:7.3,z:-.4,rot:-1.16,pw:3.7},
+  ...[37,25,13,0,-13,-25,-37].map(deg=>{const a=deg*Math.PI/180;
     return{x:14*Math.sin(a)*.985,z:4-14*Math.cos(a)*.985,rot:-a,pw:2.75};})
 ];
 const pickables=[];const groups=[];
