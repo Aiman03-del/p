@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumière Gallery — Forms of Light</title>
+<meta name="description" content="Forms of Light — nine contemporary painters in a sunlit curved pavilion. Winter Salon, Paris / Online.">
+<meta name="theme-color" content="#f4f1ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="scene" aria-label="3D salon. Drag or scroll to walk through the gallery."></canvas>
+
+<header class="topbar">
+  <button id="brand" class="brand" aria-label="Lumière — return to Plate 01">LUMIÈRE</button>
+  <button id="autoWalk" class="pill" aria-pressed="false">Auto Walk</button>
+  <div class="top-right">
+    <button id="dayNight" class="pill ghost" aria-pressed="true" title="Toggle day / night">☾ Night</button>
+    <button id="musicBtn" class="pill ghost" aria-pressed="false" title="Ambient music">♪ Music</button>
+    <label class="pill ghost upload-label" title="Hang your own photo in the gallery">＋ Your photo<input id="uploadInput" type="file" accept="image/*" hidden></label>
+    <span class="place">Paris / Online</span>
+    <button id="folioBtn" class="pill ghost" aria-label="Open acquisition folio">Folio <span id="folioCount" class="count" hidden>0</span></button>
+  </div>
+</header>
+
+<div class="walk-controls" aria-label="Walk controls">
+  <button id="walkBack" aria-label="Walk backward">←</button>
+  <button id="walkFwd" aria-label="Walk forward">→</button>
+  <button id="zoomIn" aria-label="Zoom in">＋</button>
+  <button id="zoomOut" aria-label="Zoom out">−</button>
+</div>
+
+<section class="hero" aria-hidden="false">
+  <p class="eyebrow">Curated by Lumière · Winter Salon · <span id="plateLabel">Plate 01</span></p>
+  <h1>FORMS<br>OF LIGHT</h1>
+  <p class="hint">Drag or scroll through the salon</p>
+  <button id="noteBtn" class="note-link">Read curatorial note →</button>
+</section>
+
+<nav class="view-tabs" aria-label="View mode">
+  <button id="tabSalon" class="tab active" aria-pressed="true">Salon</button>
+  <button id="tabIndex" class="tab" aria-pressed="false">Index</button>
+</nav>
+
+<div id="loader" class="loader"><div class="loader-inner"><p class="brand">LUMIÈRE</p><div class="bar"><span></span></div><p class="loader-sub">Preparing the salon…</p></div></div>
+
+<!-- Curatorial note -->
+<aside id="notePanel" class="panel" hidden aria-label="Curatorial note">
+  <button class="panel-close" data-close="notePanel" aria-label="Close curatorial note">×</button>
+  <p class="eyebrow dark">Curatorial Note</p>
+  <h2>Forms of Light</h2>
+  <p>Nine contemporary painters meet in a sunlit curved pavilion, where daylight is not a backdrop but a material. Pigment, gold leaf, cyanotype and marble dust each answer the same question differently: what does light do when it is held still?</p>
+  <p>The salon is walked, not scrolled. Each plate is given a stretch of wall and a moment of quiet; the curve of the room means no two works are ever seen at once, and every painting is approached rather than displayed.</p>
+  <dl class="meta">
+    <div><dt>Dates</dt><dd>15 Nov 2026 — 28 Feb 2027</dd></div>
+    <div><dt>Venue</dt><dd>Paris Salon, 14 Rue de Turenne, 75004 Paris</dd></div>
+    <div><dt>Curator</dt><dd>Claire Delorme · Lumière</dd></div>
+    <div><dt>Works</dt><dd>Nine plates, five artists</dd></div>
+  </dl>
+</aside>
+
+<!-- Folio -->
+<aside id="folioPanel" class="panel" hidden aria-label="Private acquisition folio">
+  <button class="panel-close" data-close="folioPanel" aria-label="Close folio">×</button>
+  <p class="eyebrow dark">Private Acquisition Folio</p>
+  <h2>Your selection</h2>
+  <div id="folioItems" class="folio-items"></div>
+  <p id="folioEmpty" class="folio-empty">No works selected yet. Walk the salon and acquire a plate to begin your folio.</p>
+  <div class="folio-total"><span>Estimated total</span><strong id="folioTotal">€0</strong></div>
+  <button id="requestBtn" class="acquire" disabled>Request private acquisition</button>
+  <p id="requestDone" class="request-done" hidden>Request received. Lumière will write to you privately to arrange viewing and terms.</p>
+</aside>
+
+<!-- Artwork dialog -->
+<div id="dialogWrap" class="dialog-wrap" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <button id="dClose" class="panel-close" aria-label="Return to salon">×</button>
+    <div class="d-tabs">
+      <button id="dTabDetail" class="tab active">Artwork Detail</button>
+      <button id="dTabSpace" class="tab">View in Space</button>
+    </div>
+    <div id="dDetail" class="d-body">
+      <figure class="d-figure"><img id="dImg" alt=""></figure>
+      <div class="d-info">
+        <p class="eyebrow dark" id="dPlate">Plate 01 / 09</p>
+        <h2 id="dTitle"></h2>
+        <p class="d-artist" id="dArtist"></p>
+        <dl class="meta">
+          <div><dt>Medium</dt><dd id="dMedium"></dd></div>
+          <div><dt>Dimensions</dt><dd id="dDims"></dd></div>
+          <div><dt>Edition</dt><dd id="dEdition"></dd></div>
+          <div><dt>Provenance</dt><dd>Lumière · Paris Salon</dd></div>
+        </dl>
+        <fieldset class="framing"><legend>Framing</legend>
+          <label><input type="radio" name="frame" value="0" checked> Unframed <span>included</span></label>
+          <label><input type="radio" name="frame" value="240"> Natural Pale Oak <span>+€240</span></label>
+          <label><input type="radio" name="frame" value="320"> Matte Black <span>+€320</span></label>
+          <label><input type="radio" name="frame" value="180"> Museum White <span>+€180</span></label>
+        </fieldset>
+        <div class="d-price"><span>Price</span><strong id="dPrice"></strong></div>
+        <button id="dAcquire" class="acquire">Acquire work</button>
+      </div>
+    </div>
+    <div id="dSpace" class="d-space" hidden>
+      <div class="room"><div class="room-art"><img id="dSpaceImg" alt=""></div><div class="room-sofa"></div><p class="room-caption" id="dSpaceCaption"></p></div>
+    </div>
+    <div class="d-nav">
+      <button id="dPrev">← Previous</button>
+      <button id="dReturn">Return to Salon</button>
+      <button id="dNext">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Index -->
+<section id="indexView" class="index-view" hidden aria-label="Index of works">
+  <p class="eyebrow dark">Index · Winter Salon</p>
+  <h2>Nine plates</h2>
+  <div id="indexGrid" class="index-grid"></div>
+</section>
+
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
