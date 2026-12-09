@@ -91,42 +91,51 @@ const sun=new THREE.DirectionalLight(0xfff1da,2.0);sun.position.set(7,16,6);sun.
 sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;scene.add(sun);
 const fill=new THREE.PointLight(0xffffff,260,55);fill.position.set(0,7.5,2);scene.add(fill);
 
-/* curved far wall + side partitions, all alabaster white */
-const wallMat=new THREE.MeshStandardMaterial({color:0xf7f4ee,roughness:.96,side:THREE.BackSide});
-const wall=new THREE.Mesh(new THREE.CylinderGeometry(14,14,10.6,96,1,true),wallMat);
-wall.position.set(0,5.3,4);wall.receiveShadow=true;scene.add(wall);
-const partMat=new THREE.MeshStandardMaterial({color:0xf8f5ef,roughness:.96,side:THREE.DoubleSide});
-[[-11.5,-2.6,.95],[12.5,-4.5,-.95]].forEach(([x,z,ry])=>{
-  const part=new THREE.Mesh(new THREE.PlaneGeometry(8,9.6),partMat);
-  part.position.set(x,4.8,z);part.rotation.y=ry;part.receiveShadow=true;scene.add(part);});
-/* pale glossy floor with soft colour reflections */
-const floor=new THREE.Mesh(new THREE.CircleGeometry(16,72),new THREE.MeshStandardMaterial({color:0xf0ede5,roughness:.32,metalness:.08}));
-floor.rotation.x=-Math.PI/2;floor.position.z=2;floor.receiveShadow=true;scene.add(floor);
-[['rgba(90,140,230,.20)',-4.5,1,7],['rgba(240,150,90,.16)',4.8,.5,7],['rgba(160,200,230,.14)',0,-5,10]].forEach(([col,x,z,sz])=>{
-  const c=document.createElement('canvas');c.width=c.height=256;const cx=c.getContext('2d');
-  const g=cx.createRadialGradient(128,128,8,128,128,128);g.addColorStop(0,col);g.addColorStop(1,'rgba(255,255,255,0)');
-  cx.fillStyle=g;cx.fillRect(0,0,256,256);
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz*.55),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
-  m.rotation.x=-Math.PI/2;m.position.set(x,.02,z);scene.add(m);});
-/* ceiling + zenith skylight glow */
-const ceil=new THREE.Mesh(new THREE.CircleGeometry(15,72),new THREE.MeshStandardMaterial({color:0xfaf7f1,roughness:1,side:THREE.DoubleSide}));
-ceil.rotation.x=Math.PI/2;ceil.position.set(0,10.6,2);scene.add(ceil);
-const sky=new THREE.Mesh(new THREE.CircleGeometry(5.2,48),new THREE.MeshBasicMaterial({color:0xfff8ea}));
-sky.rotation.x=Math.PI/2;sky.position.set(0,10.58,-1);scene.add(sky);
+/* ---- circular curved corridor, paintings on BOTH walls ----
+   The salon is a ring: an inner wall (left) and an outer wall (right)
+   around one centre. The camera walks the centreline arc between them,
+   so the corridor keeps bending left, paintings ahead on both sides
+   grow toward the viewer and pass by — one continuous curve. */
+const R_IN=17,R_OUT=27,R_CAM=22.6,STEP=.17; /* radii + radians per plate */
+const arcPoint=(r,a,y)=>new THREE.Vector3(r*Math.sin(a),y,r*Math.cos(a));
+const wallH=9.2;
+/* left wall: outside of the inner cylinder (convex, bends away ahead) */
+const innerWall=new THREE.Mesh(new THREE.CylinderGeometry(R_IN,R_IN,wallH,128,1,true),
+  new THREE.MeshStandardMaterial({color:0xf7f4ee,roughness:.96}));
+innerWall.position.y=wallH/2;innerWall.receiveShadow=true;scene.add(innerWall);
+/* right wall: inside of the outer cylinder (concave) */
+const outerWall=new THREE.Mesh(new THREE.CylinderGeometry(R_OUT,R_OUT,wallH,128,1,true),
+  new THREE.MeshStandardMaterial({color:0xf8f5ef,roughness:.96,side:THREE.BackSide}));
+outerWall.position.y=wallH/2;outerWall.receiveShadow=true;scene.add(outerWall);
+/* pale glossy floor following the ring, soft colour reflections */
+const floor=new THREE.Mesh(new THREE.CircleGeometry(R_OUT,96),new THREE.MeshStandardMaterial({color:0xf0ede5,roughness:.32,metalness:.08}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+/* ceiling disc + glowing skylight ring that follows the corridor curve */
+const ceil=new THREE.Mesh(new THREE.CircleGeometry(R_OUT,96),new THREE.MeshStandardMaterial({color:0xfaf7f1,roughness:1,side:THREE.DoubleSide}));
+ceil.rotation.x=Math.PI/2;ceil.position.y=wallH;scene.add(ceil);
+const sky=new THREE.Mesh(new THREE.RingGeometry(R_IN+2.8,R_OUT-2.8,128),
+  new THREE.MeshBasicMaterial({color:0xfffdf4,side:THREE.DoubleSide}));
+sky.rotation.x=Math.PI/2;sky.position.y=wallH-.04;scene.add(sky);
+/* soft cove strip where walls meet the ceiling, both sides */
+[R_IN+.06,R_OUT-.06].forEach(r=>{
+  const cove=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.5,128,1,true),
+    new THREE.MeshStandardMaterial({color:0xfdfaf3,roughness:1,side:THREE.DoubleSide}));
+  cove.position.y=wallH-.25;scene.add(cove);});
 
-/* placements: 01/02 on side partitions (foreground), 03–09 on the curved far wall */
-const PLACE=[
-  {x:-7.1,z:.2,rot:1.18,pw:3.5},{x:7.3,z:-.4,rot:-1.16,pw:3.7},
-  ...[37,25,13,0,-13,-25,-37].map(deg=>{const a=deg*Math.PI/180;
-    return{x:14*Math.sin(a)*.985,z:4-14*Math.cos(a)*.985,rot:-a,pw:2.75};})
-];
+/* placements: plates alternate left (inner) / right (outer) wall along
+   the arc, staggered, so both walls are always in view while walking */
+const PLACE=PLATES.map((p,i)=>{
+  const a=i*STEP,left=i%2===0,r=left?R_IN+.38:R_OUT-.38;
+  const pt=arcPoint(r,a,0);
+  return{x:pt.x,z:pt.z,rot:left?a-.52:a+Math.PI+.34,pw:2.9};
+});
 const pickables=[];const groups=[];
 function addPainting(p,i){
   const pl=PLACE[i],pw=pl.pw,ph=pw*p.h/p.w;
   const group=new THREE.Group();
   const frame=new THREE.Mesh(new THREE.BoxGeometry(pw+.14,ph+.14,.09),
     new THREE.MeshStandardMaterial({color:0xb99a6b,roughness:.45,metalness:.35}));
-  frame.castShadow=true;group.add(frame);
+  frame.castShadow=false;group.add(frame);
   const tex=new THREE.CanvasTexture(p.canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
   const art=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshStandardMaterial({map:tex,roughness:.9}));
   art.position.z=.055;art.userData.plate=i;group.add(art);pickables.push(art);
@@ -152,21 +161,22 @@ PLATES.forEach((p,i)=>addPainting(p,i));
 let pos=0,vel=0,dest=null,look=0,lookTarget=0,mouseLook=0,auto=false,zoom=0,zoomTarget=0;
 let walkDist=0,lastPlate=-1;
 const clamp01=v=>Math.max(0,Math.min(PLATES.length-1,v));
-const VIEWS=[{pos:new THREE.Vector3(0,3.35,9.0),look:new THREE.Vector3(0,3.0,-8)},
-  ...PLACE.slice(1).map(pl=>{const n=new THREE.Vector3(Math.sin(pl.rot),0,Math.cos(pl.rot));
-    return{pos:new THREE.Vector3(pl.x+n.x*6.4,3.35,pl.z+n.z*6.4),look:new THREE.Vector3(pl.x,3.25,pl.z)};})];
 const _p=new THREE.Vector3(),_l=new THREE.Vector3();
 function updateCamera(){
-  const seg=Math.min(PLATES.length-2,Math.floor(pos)),t=pos-seg;
-  const e=t*t*(3-2*t);
-  _p.lerpVectors(VIEWS[seg].pos,VIEWS[seg+1].pos,e);
-  _l.lerpVectors(VIEWS[seg].look,VIEWS[seg+1].look,e);
+  /* one continuous circular arc: the camera travels the corridor
+     centreline and always looks further around the bend, so paintings
+     on the left and right walls come forward and pass — no jumps
+     between plate viewpoints, the heading turns with the curve */
+  const a=-.30+pos*STEP;
+  _p.copy(arcPoint(R_CAM,a,3.3));
+  _l.copy(arcPoint(21.3,a+.37+look*.30,3.05));
   const speed=Math.min(1,Math.abs(vel)*6);
   const bob=Math.sin(walkDist*7)*.04*speed;
-  _l.x+=look*3.2;
   camera.position.copy(_p);camera.position.y+=bob;
   if(zoom){const dir=_l.clone().sub(_p).normalize();camera.position.addScaledVector(dir,zoom*1.6);}
   camera.lookAt(_l.x,_l.y+bob*.5,_l.z);
+  /* keep the warm fill light travelling with the visitor */
+  const fp=arcPoint(R_CAM,a+.3,7.4);fill.position.copy(fp);
   const idx=Math.round(pos);
   if(idx!==lastPlate){lastPlate=idx;$('plateLabel').textContent='Plate '+String(idx+1).padStart(2,'0');}
 }
@@ -178,7 +188,7 @@ function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(auto){
     dest=null;
-    vel+=(0.14-vel)*Math.min(1,dt*1.6); /* gentle constant dolly */
+    vel+=(0.22-vel)*Math.min(1,dt*1.6); /* gentle constant dolly */
     if(pos>=PLATES.length-1){pos=PLATES.length-1;vel=0;setAuto(false);}
   }else if(dest!==null){
     /* critically-damped spring onto the destination plate */
@@ -186,7 +196,7 @@ function tick(now){
     vel+=accel*dt;
     if(Math.abs(dest-pos)<.002&&Math.abs(vel)<.01){pos=dest;vel=0;dest=null;}
   }else{
-    vel*=Math.exp(-2.35*dt); /* friction: long smooth glide-out */
+    vel*=Math.exp(-2.0*dt); /* friction: long smooth glide-out */
     if(Math.abs(vel)<.00005)vel=0;
   }
   const before=pos;
@@ -221,7 +231,7 @@ addEventListener('wheel',e=>{
   let d=(e.deltaY+e.deltaX)*unit;
   d=Math.max(-260,Math.min(260,d));
   dest=null;setAuto(false);
-  vel=Math.max(-1.1,Math.min(1.1,vel+d*.004));
+  vel=Math.max(-1.6,Math.min(1.6,vel+d*.0065));
 },{passive:false});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeDialog();$('notePanel').hidden=true;$('folioPanel').hidden=true;return;}
@@ -261,7 +271,7 @@ function endDrag(e){
   if(!drag)return;
   const wasDrag=moved>7;drag=null;
   if(wasDrag){ /* release with inertia, unless the finger had stopped */
-    vel=(performance.now()-lastDragT<90)?Math.max(-1.1,Math.min(1.1,dragVel)):0;
+    vel=(performance.now()-lastDragT<90)?Math.max(-1.6,Math.min(1.6,dragVel)):0;
     return;
   }
   const nd=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
@@ -345,3 +355,14 @@ function setView(index){
 $('tabIndex').onclick=()=>setView(true);$('tabSalon').onclick=()=>setView(false);
 
 /* zoom: ctrl+wheel + pinch */
+function setZoom(v){zoomTarget=Math.max(0,Math.min(1,v));}
+let pinch=null;
+canvas.addEventListener('touchmove',e=>{
+  if(e.touches.length!==2)return;
+  e.preventDefault();
+  const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
+                     e.touches[0].clientY-e.touches[1].clientY);
+  if(pinch!==null)setZoom(zoomTarget+(d-pinch)*.004);
+  pinch=d;
+},{passive:false});
+canvas.addEventListener('touchend',()=>{pinch=null;});
