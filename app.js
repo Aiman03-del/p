@@ -36,13 +36,13 @@ function makeArt(plate,i){
     case 'floral': grad('#f7efdc','#f3e8cf');
       for(let k=0;k<9;k++){const bx=W*(.18+(k%3)*.3),by=H*(.12+Math.floor(k/3)*.34);
         x.strokeStyle='#1d3fae';x.lineWidth=7;x.beginPath();x.moveTo(bx,H);x.quadraticCurveTo(bx+30,by+120,bx,by);x.stroke();
-        x.fillStyle='#2447b8';for(let l=0;l<6;l++){x.save();x.translate(bx,by+l*46);x.rotate(l%2?.8:-.8);x.beginPath();x.ellipse(34,0,44,15,0,0,6.29);x.fill();x.restore();}}
+        x.fillStyle='#2447b8';for(let l=0;l<6;l++){x.save();x.translate(bx,by+l*46);x.rotate(l%2?.8:-.8);x.beginPath();x.ellipse(42,0,58,20,0,0,6.29);x.fill();x.restore();}}
       [[.25,.28],[.72,.2],[.55,.62],[.2,.78],[.82,.82]].forEach(([fx,fy])=>{x.fillStyle='#f2c531';
         for(let pt=0;pt<6;pt++){x.beginPath();x.ellipse(W*fx+Math.cos(pt*1.05)*34,H*fy+Math.sin(pt*1.05)*34,36,24,pt*1.05,0,6.29);x.fill();}
         x.fillStyle='#e8a91c';x.beginPath();x.arc(W*fx,H*fy,17,0,6.29);x.fill();}); break;
-    case 'pool': grad('#0b4f9e','#2f8fd0');
-      for(let k=0;k<130;k++){x.strokeStyle=`rgba(190,235,255,${.35+r()*.6})`;x.lineWidth=1.5+r()*3.5;x.beginPath();
-        const cx0=r()*W,cy0=r()*H,rr=18+r()*70;x.arc(cx0,cy0,rr,r()*3,r()*3+2.4);x.stroke();}
+    case 'pool': grad('#084a96','#1a6fc0');
+      for(let k=0;k<220;k++){x.strokeStyle=`rgba(190,235,255,${.3+r()*.55})`;x.lineWidth=1.2+r()*2.4;x.beginPath();
+        const cx0=r()*W,cy0=r()*H,rr=12+r()*42;x.arc(cx0,cy0,rr,r()*3,r()*3+2.4);x.stroke();}
       blobs(['rgba(6,60,140,.65)','rgba(120,210,255,.5)'],12); break;
     case 'brush': grad('#faf3e7','#f4e9d8');
       for(let k=0;k<5;k++){x.strokeStyle=k%2?'#e4572e':'#d9431f';x.lineCap='round';x.lineWidth=26+r()*20;x.globalAlpha=.88;
@@ -93,10 +93,10 @@ const fill=new THREE.PointLight(0xffffff,260,55);fill.position.set(0,7.5,2);scen
 
 /* curved far wall + side partitions, all alabaster white */
 const wallMat=new THREE.MeshStandardMaterial({color:0xf7f4ee,roughness:.96,side:THREE.BackSide});
-const wall=new THREE.Mesh(new THREE.CylinderGeometry(14,14,9.6,96,1,true),wallMat);
-wall.position.set(0,4.8,4);wall.receiveShadow=true;scene.add(wall);
+const wall=new THREE.Mesh(new THREE.CylinderGeometry(14,14,10.6,96,1,true),wallMat);
+wall.position.set(0,5.3,4);wall.receiveShadow=true;scene.add(wall);
 const partMat=new THREE.MeshStandardMaterial({color:0xf8f5ef,roughness:.96,side:THREE.DoubleSide});
-[[-7.3,.2,.95],[7.5,-.2,-.95]].forEach(([x,z,ry])=>{
+[[-11,-2.6,.95],[11.2,-3.4,-.95]].forEach(([x,z,ry])=>{
   const part=new THREE.Mesh(new THREE.PlaneGeometry(8,9.6),partMat);
   part.position.set(x,4.8,z);part.rotation.y=ry;part.receiveShadow=true;scene.add(part);});
 /* pale glossy floor with soft colour reflections */
@@ -110,14 +110,14 @@ floor.rotation.x=-Math.PI/2;floor.position.z=2;floor.receiveShadow=true;scene.ad
   m.rotation.x=-Math.PI/2;m.position.set(x,.02,z);scene.add(m);});
 /* ceiling + zenith skylight glow */
 const ceil=new THREE.Mesh(new THREE.CircleGeometry(15,72),new THREE.MeshStandardMaterial({color:0xfaf7f1,roughness:1,side:THREE.DoubleSide}));
-ceil.rotation.x=Math.PI/2;ceil.position.set(0,9.6,2);scene.add(ceil);
+ceil.rotation.x=Math.PI/2;ceil.position.set(0,10.6,2);scene.add(ceil);
 const sky=new THREE.Mesh(new THREE.CircleGeometry(5.2,48),new THREE.MeshBasicMaterial({color:0xfff8ea}));
-sky.rotation.x=Math.PI/2;sky.position.set(0,9.58,-1);scene.add(sky);
+sky.rotation.x=Math.PI/2;sky.position.set(0,10.58,-1);scene.add(sky);
 
 /* placements: 01/02 on side partitions (foreground), 03–09 on the curved far wall */
 const PLACE=[
-  {x:-5.6,z:1.8,rot:.92,pw:3.4},{x:5.8,z:1.2,rot:-.91,pw:3.6},
-  ...[48,32,16,0,-16,-32,-48].map(deg=>{const a=deg*Math.PI/180;
+  {x:-6.5,z:.4,rot:.92,pw:3.0},{x:6.7,z:-.2,rot:-.91,pw:3.2},
+  ...[44,30,15,0,-15,-30,-44].map(deg=>{const a=deg*Math.PI/180;
     return{x:14*Math.sin(a)*.985,z:4-14*Math.cos(a)*.985,rot:-a,pw:2.75};})
 ];
 const pickables=[];const groups=[];
@@ -151,7 +151,8 @@ PLATES.forEach((p,i)=>addPainting(p,i));
    the plates; dest (when set) is a plate to spring-settle onto. */
 let pos=0,vel=0,dest=null,look=0,lookTarget=0,mouseLook=0,auto=false,zoom=0,zoomTarget=0;
 let walkDist=0,lastPlate=-1;
-const VIEWS=[{pos:new THREE.Vector3(0,3.35,8.4),look:new THREE.Vector3(0,3.0,-8)},
+const clamp01=v=>Math.max(0,Math.min(PLATES.length-1,v));
+const VIEWS=[{pos:new THREE.Vector3(0,3.35,9.0),look:new THREE.Vector3(0,3.0,-8)},
   ...PLACE.slice(1).map(pl=>{const n=new THREE.Vector3(Math.sin(pl.rot),0,Math.cos(pl.rot));
     return{pos:new THREE.Vector3(pl.x+n.x*6.4,3.35,pl.z+n.z*6.4),look:new THREE.Vector3(pl.x,3.25,pl.z)};})];
 const _p=new THREE.Vector3(),_l=new THREE.Vector3();
@@ -177,21 +178,21 @@ function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(auto){
     dest=null;
-    vel+=(0.03-vel)*Math.min(1,dt*1.6); /* gentle constant dolly */
-    if(pos>=1){pos=1;vel=0;setAuto(false);}
+    vel+=(0.14-vel)*Math.min(1,dt*1.6); /* gentle constant dolly */
+    if(pos>=PLATES.length-1){pos=PLATES.length-1;vel=0;setAuto(false);}
   }else if(dest!==null){
     /* critically-damped spring onto the destination plate */
-    const accel=(dest-pos)*28-vel*9.6;
+    const accel=(dest-pos)*16-vel*7.2;
     vel+=accel*dt;
-    if(Math.abs(dest-pos)<.0004&&Math.abs(vel)<.002){pos=dest;vel=0;dest=null;}
+    if(Math.abs(dest-pos)<.002&&Math.abs(vel)<.01){pos=dest;vel=0;dest=null;}
   }else{
     vel*=Math.exp(-2.35*dt); /* friction: long smooth glide-out */
     if(Math.abs(vel)<.00005)vel=0;
   }
   const before=pos;
   pos=clamp01(pos+vel*dt);
-  if((pos===0&&vel<0)||(pos===1&&vel>0))vel=0;
-  walkDist+=Math.abs(pos-before)*(PLATES.length-1);
+  if((pos===0&&vel<0)||(pos===PLATES.length-1&&vel>0))vel=0;
+  walkDist+=Math.abs(pos-before);
   zoom+=(zoomTarget-zoom)*(1-Math.exp(-dt*5));
   lookTarget=mouseLook;
   look+=(lookTarget-look)*(1-Math.exp(-dt*4));
@@ -204,9 +205,9 @@ setTimeout(()=>$('loader').classList.add('done'),650);
 /* interactions: scroll + drag walk (with inertia), click painting */
 const salonBlocked=()=>!$('dialogWrap').hidden||!$('indexView').hidden
   ||!$('notePanel').hidden||!$('folioPanel').hidden;
-function goToPlate(i){dest=clamp01(i/(PLATES.length-1));}
+function goToPlate(i){dest=clamp01(i);}
 function step(d){
-  const cur=dest!==null?dest*(PLATES.length-1):pos*(PLATES.length-1);
+  const cur=dest!==null?dest:pos;
   goToPlate(Math.max(0,Math.min(PLATES.length-1,Math.round(cur)+d)));
 }
 addEventListener('wheel',e=>{
@@ -220,7 +221,7 @@ addEventListener('wheel',e=>{
   let d=(e.deltaY+e.deltaX)*unit;
   d=Math.max(-260,Math.min(260,d));
   dest=null;setAuto(false);
-  vel=Math.max(-.42,Math.min(.42,vel+d*.0016));
+  vel=Math.max(-1.1,Math.min(1.1,vel+d*.004));
 },{passive:false});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeDialog();$('notePanel').hidden=true;$('folioPanel').hidden=true;return;}
@@ -233,7 +234,7 @@ $('brand').onclick=()=>{lookTarget=0;mouseLook=0;goToPlate(0);};
 function setAuto(v){
   auto=v;$('autoWalk').setAttribute('aria-pressed',v);
   $('autoWalk').textContent=v?'Wandering…':'Auto Walk';
-  if(v){dest=null;if(pos>=1){pos=0;vel=0;}}
+  if(v){dest=null;if(pos>=PLATES.length-1){pos=0;vel=0;}}
 }
 $('autoWalk').onclick=()=>setAuto(!auto);
 addEventListener('pointermove',e=>{
@@ -250,7 +251,7 @@ canvas.addEventListener('pointermove',e=>{
   if(!drag)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   moved+=Math.abs(dx)+Math.abs(dy);
-  const dPos=-dx*.00038; /* drag left = walk forward */
+  const dPos=-dx*.0016; /* drag left = walk forward */
   pos=clamp01(pos+dPos);
   const now=performance.now(),dt=Math.max(8,now-lastDragT)/1000;
   dragVel=dragVel*.65+(dPos/dt)*.35;lastDragT=now;
@@ -260,7 +261,7 @@ function endDrag(e){
   if(!drag)return;
   const wasDrag=moved>7;drag=null;
   if(wasDrag){ /* release with inertia, unless the finger had stopped */
-    vel=(performance.now()-lastDragT<90)?Math.max(-.42,Math.min(.42,dragVel)):0;
+    vel=(performance.now()-lastDragT<90)?Math.max(-1.1,Math.min(1.1,dragVel)):0;
     return;
   }
   const nd=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
@@ -320,7 +321,6 @@ function renderFolio(){
   $('folioEmpty').hidden=folio.length>0;
   $('folioTotal').textContent=euro(folio.reduce((s,f)=>s+f.total,0));
   $('requestBtn').disabled=folio.length===0;
-  $('folioCount').hidden=folio.length===0;$('folioCount').textContent=folio.length;
 }
 $('dAcquire').onclick=()=>{
   folio.push({plate:PLATES[current],frame:frameName(),total:PLATES[current].price+frameCost()});

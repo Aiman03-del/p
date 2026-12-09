@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero>*{pointer-events:auto}
 .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#55534e;font-weight:500}
 .eyebrow.dark{color:var(--muted)}
-.hero h1{font-family:var(--sans);font-weight:500;font-size:min(8.3vw,124px);line-height:1;letter-spacing:-.025em;margin:10px 0 26px;white-space:nowrap;color:var(--ink)}
+.hero h1{font-family:var(--sans);font-weight:500;font-size:min(7.1vw,106px);line-height:1;letter-spacing:-.025em;margin:10px 0 26px;white-space:nowrap;color:var(--ink)}
 .hint{position:fixed;right:238px;bottom:46px;z-index:15;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#55534e;font-weight:500}
 .note-link{font-size:12px;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:8px;color:var(--ink);font-weight:500}
 .view-tabs{position:fixed;right:34px;bottom:30px;z-index:20;display:flex;border:1px solid rgba(17,20,29,.25);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.55);backdrop-filter:blur(10px)}
