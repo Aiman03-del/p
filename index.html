@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f4f1ea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
 <!-- Artwork dialog -->
 <div id="dialogWrap" class="dialog-wrap" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dTitle">
-    <button id="dClose" class="panel-close" aria-label="Return to salon">×</button>
+    <button type="button" id="dClose" class="panel-close" aria-label="Return to salon">×</button>
     <div class="d-tabs">
       <button id="dTabDetail" class="tab active">Artwork Detail</button>
       <button id="dTabSpace" class="tab">View in Space</button>
@@ -122,6 +122,6 @@
   <div id="indexGrid" class="index-grid"></div>
 </section>
 
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>

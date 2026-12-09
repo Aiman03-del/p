@@ -97,17 +97,25 @@ function layoutPaintings(){groups.forEach((g,i)=>{const a=-ARC/2+(i+.5)*(ARC/PLA
   g.position.set(Math.sin(a)*(R-.35),3.1,-Math.cos(a)*(R-.35));g.rotation.y=a;});}
 PLATES.forEach((p,i)=>addPainting(p,i));
 
-/* camera walk along arc */
-let pos=0,target=0,look=0,lookTarget=0,auto=false,zoom=0,zoomTarget=0; // pos 0..1 across plates
+/* camera walk along arc — momentum glide like the original salon:
+   scroll/drag impart velocity, friction eases it out, camera bobs and
+   leans gently with speed, paintings parallax past. pos is 0..1 across
+   the plates; dest (when set) is a plate to spring-settle onto. */
+let pos=0,vel=0,dest=null,look=0,lookTarget=0,mouseLook=0,auto=false,zoom=0,zoomTarget=0;
+let walkDist=0,lastPlate=-1;
 const plateAngle=i=>-ARC/2+(i+.5)*(ARC/PLATES.length);
+const clamp01=v=>Math.max(0,Math.min(1,v));
 function updateCamera(){
   const a=plateAngle(pos*(PLATES.length-1));
   const camR=R-7.2-zoom*3.4;
-  camera.position.set(Math.sin(a)*camR,3.0,-Math.cos(a)*camR);
-  const la=a+look*.5;
-  camera.lookAt(Math.sin(la)*R,2.9,-Math.cos(la)*R);
+  const speed=Math.min(1,Math.abs(vel)*6);
+  const bob=Math.sin(walkDist*7)*.045*speed;
+  camera.position.set(Math.sin(a)*camR,3.0+bob,-Math.cos(a)*camR);
+  const la=a+look*.5+Math.max(-.16,Math.min(.16,vel*1.1));
+  camera.lookAt(Math.sin(la)*R,2.9+bob*.5,-Math.cos(la)*R);
+  camera.rotation.z+=Math.sin(walkDist*3.5)*.006*speed;
   const idx=Math.round(pos*(PLATES.length-1));
-  $('plateLabel').textContent='Plate '+String(idx+1).padStart(2,'0');
+  if(idx!==lastPlate){lastPlate=idx;$('plateLabel').textContent='Plate '+String(idx+1).padStart(2,'0');}
 }
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
@@ -115,45 +123,101 @@ addEventListener('resize',resize);resize();
 let last=performance.now();
 function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(auto){target+=dt*.028;if(target>=1){target=1;setAuto(false)}}
-  pos+=(target-pos)*Math.min(1,dt*4.2);zoom+=(zoomTarget-zoom)*Math.min(1,dt*5);
-  look+=(lookTarget-look)*Math.min(1,dt*5);
+  if(auto){
+    dest=null;
+    vel+=(0.03-vel)*Math.min(1,dt*1.6); /* gentle constant dolly */
+    if(pos>=1){pos=1;vel=0;setAuto(false);}
+  }else if(dest!==null){
+    /* critically-damped spring onto the destination plate */
+    const accel=(dest-pos)*28-vel*9.6;
+    vel+=accel*dt;
+    if(Math.abs(dest-pos)<.0004&&Math.abs(vel)<.002){pos=dest;vel=0;dest=null;}
+  }else{
+    vel*=Math.exp(-2.35*dt); /* friction: long smooth glide-out */
+    if(Math.abs(vel)<.00005)vel=0;
+  }
+  const before=pos;
+  pos=clamp01(pos+vel*dt);
+  if((pos===0&&vel<0)||(pos===1&&vel>0))vel=0;
+  walkDist+=Math.abs(pos-before)*(PLATES.length-1);
+  zoom+=(zoomTarget-zoom)*(1-Math.exp(-dt*5));
+  lookTarget=mouseLook;
+  look+=(lookTarget-look)*(1-Math.exp(-dt*4));
   updateCamera();renderer.render(scene,camera);
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 setTimeout(()=>$('loader').classList.add('done'),650);
 
-/* interactions: scroll + drag walk, click painting */
-const clamp01=v=>Math.max(0,Math.min(1,v));
-addEventListener('wheel',e=>{if(!$('dialogWrap').hidden||!$('indexView').hidden)return;target=clamp01(target+ (e.deltaY+e.deltaX)*.00045)},{passive:true});
+/* interactions: scroll + drag walk (with inertia), click painting */
+const salonBlocked=()=>!$('dialogWrap').hidden||!$('indexView').hidden
+  ||!$('notePanel').hidden||!$('folioPanel').hidden;
+function goToPlate(i){dest=clamp01(i/(PLATES.length-1));}
+function step(d){
+  const cur=dest!==null?dest*(PLATES.length-1):pos*(PLATES.length-1);
+  goToPlate(Math.max(0,Math.min(PLATES.length-1,Math.round(cur)+d)));
+}
+addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey){ /* pinch-zoom gesture */
+    if(!salonBlocked()){e.preventDefault();setZoom(zoomTarget-e.deltaY*.002);}
+    return;
+  }
+  if(salonBlocked())return; /* let modal/panels scroll themselves */
+  e.preventDefault();
+  const unit=e.deltaMode===1?33:e.deltaMode===2?innerHeight:1;
+  let d=(e.deltaY+e.deltaX)*unit;
+  d=Math.max(-260,Math.min(260,d));
+  dest=null;setAuto(false);
+  vel=Math.max(-.42,Math.min(.42,vel+d*.0016));
+},{passive:false});
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeDialog();$('notePanel').hidden=true;$('folioPanel').hidden=true}
-  if(!$('dialogWrap').hidden)return;
-  if(e.key==='ArrowRight'||e.key==='PageDown')step(1);
-  if(e.key==='ArrowLeft'||e.key==='PageUp')step(-1);
+  if(e.key==='Escape'){closeDialog();$('notePanel').hidden=true;$('folioPanel').hidden=true;return;}
+  if(salonBlocked())return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();step(1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();step(-1);}
 });
-function step(d){target=clamp01(Math.round(target*(PLATES.length-1))+d)/(PLATES.length-1)}
 $('walkFwd').onclick=()=>step(1);$('walkBack').onclick=()=>step(-1);
-$('brand').onclick=()=>{target=0;lookTarget=0};
-function setAuto(v){auto=v;$('autoWalk').setAttribute('aria-pressed',v);$('autoWalk').textContent=v?'Wandering…':'Auto Walk';if(v&&target>=1)target=0}
+$('brand').onclick=()=>{lookTarget=0;mouseLook=0;goToPlate(0);};
+function setAuto(v){
+  auto=v;$('autoWalk').setAttribute('aria-pressed',v);
+  $('autoWalk').textContent=v?'Wandering…':'Auto Walk';
+  if(v){dest=null;if(pos>=1){pos=0;vel=0;}}
+}
 $('autoWalk').onclick=()=>setAuto(!auto);
+addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'&&!drag)mouseLook=(e.clientX/innerWidth-.5)*.4;
+});
 
-let drag=null,moved=0;
-canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;canvas.setPointerCapture(e.pointerId)});
+let drag=null,moved=0,dragVel=0,lastDragT=0;
+canvas.addEventListener('pointerdown',e=>{
+  drag={x:e.clientX,y:e.clientY};moved=0;dragVel=0;lastDragT=performance.now();
+  dest=null;setAuto(false);vel=0;
+  canvas.setPointerCapture(e.pointerId);
+});
 canvas.addEventListener('pointermove',e=>{
-  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);
-  target=clamp01(target-dx*.00045);lookTarget=Math.max(-1,Math.min(1,lookTarget+dx*.0012));
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  moved+=Math.abs(dx)+Math.abs(dy);
+  const dPos=-dx*.00038; /* drag left = walk forward */
+  pos=clamp01(pos+dPos);
+  const now=performance.now(),dt=Math.max(8,now-lastDragT)/1000;
+  dragVel=dragVel*.65+(dPos/dt)*.35;lastDragT=now;
   drag={x:e.clientX,y:e.clientY};
 });
-canvas.addEventListener('pointerup',e=>{
-  const wasDrag=moved>7;drag=null;lookTarget=0;
-  if(wasDrag)return;
+function endDrag(e){
+  if(!drag)return;
+  const wasDrag=moved>7;drag=null;
+  if(wasDrag){ /* release with inertia, unless the finger had stopped */
+    vel=(performance.now()-lastDragT<90)?Math.max(-.42,Math.min(.42,dragVel)):0;
+    return;
+  }
   const nd=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
   const ray=new THREE.Raycaster();ray.setFromCamera(nd,camera);
   const hit=ray.intersectObjects(pickables)[0];
   if(hit)openDialog(hit.object.userData.plate);
-});
+}
+canvas.addEventListener('pointerup',endDrag);
+canvas.addEventListener('pointercancel',()=>{drag=null;vel=0;});
 
 /* panels */
 $('noteBtn').onclick=()=>{$('notePanel').hidden=false;$('folioPanel').hidden=true};
@@ -170,7 +234,7 @@ function openDialog(i){
   $('dMedium').textContent=p.medium;$('dDims').textContent=p.dims;$('dEdition').textContent=p.edition;
   $('dSpaceCaption').textContent=`Shown at ${p.dims} — scale reference`;
   document.querySelector('input[name=frame][value="0"]').checked=true;updatePrice();
-  showDetail(true);$('dialogWrap').hidden=false;
+  showDetail(true);setAuto(false);vel=0;dest=null;$('dialogWrap').hidden=false;$('dClose').focus({preventScroll:true});
 }
 function closeDialog(){$('dialogWrap').hidden=true}
 function frameCost(){return +document.querySelector('input[name=frame]:checked').value}
@@ -183,7 +247,7 @@ function showDetail(detail){
 }
 $('dTabDetail').onclick=()=>showDetail(true);$('dTabSpace').onclick=()=>showDetail(false);
 $('dClose').onclick=closeDialog;$('dReturn').onclick=closeDialog;
-$('dialogWrap').addEventListener('click',e=>{if(e.target.id==='dialogWrap')closeDialog()});
+$('dialogWrap').addEventListener('pointerdown',e=>{if(e.target===$('dialogWrap'))closeDialog()});
 $('dPrev').onclick=()=>openDialog((current+PLATES.length-1)%PLATES.length);
 $('dNext').onclick=()=>openDialog((current+1)%PLATES.length);
 
@@ -246,7 +310,6 @@ $('dayNight').onclick=()=>{
 const setZoom=v=>zoomTarget=Math.max(-.6,Math.min(1.4,v));
 $('zoomIn').onclick=()=>setZoom(zoomTarget+.35);
 $('zoomOut').onclick=()=>setZoom(zoomTarget-.35);
-addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();setZoom(zoomTarget-e.deltaY*.002)}},{passive:false});
 let pinchD=0;
 canvas.addEventListener('touchmove',e=>{
   if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
@@ -296,7 +359,7 @@ $('uploadInput').addEventListener('change',e=>{
     card.innerHTML=`<figure><img src="${plate.img}" alt="${plate.title}"></figure><h3>${plate.title}</h3>
       <p>Your collection · Plate ${String(PLATES.length).padStart(2,'0')}</p><p class="ic-price">Yours</p>`;
     card.onclick=()=>openDialog(PLATES.length-1);grid.appendChild(card);
-    target=1; /* walk to your new plate */
+    goToPlate(PLATES.length-1); /* walk to your new plate */
     setTimeout(()=>openDialog(PLATES.length-1),900);
   };
   img.src=url;e.target.value='';
