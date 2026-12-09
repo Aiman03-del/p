@@ -3,49 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lumière Gallery — Forms of Light</title>
+<title>MAISON LUNE — Forms of Light</title>
 <meta name="description" content="Forms of Light — nine contemporary painters in a sunlit curved pavilion. Winter Salon, Paris / Online.">
 <meta name="theme-color" content="#f4f1ea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=3">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <canvas id="scene" aria-label="3D salon. Drag or scroll to walk through the gallery."></canvas>
 
 <header class="topbar">
-  <button id="brand" class="brand" aria-label="Lumière — return to Plate 01">LUMIÈRE</button>
-  <button id="autoWalk" class="pill" aria-pressed="false">Auto Walk</button>
+  <button id="brand" class="brand" aria-label="Maison Lune — return to Plate 01">MAISON LUNE</button>
+  <nav class="main-nav" aria-label="Exhibition">
+    <button id="navExhibition" class="nav-link active">Exhibition</button><span class="dot">·</span>
+    <button id="navPlates" class="nav-link">Plates 09</button><span class="dot">·</span>
+    <button id="navNote" class="nav-link">Curatorial Note</button><span class="dot">·</span>
+    <button id="navAcquire" class="nav-link">Acquire</button>
+  </nav>
   <div class="top-right">
-    <button id="dayNight" class="pill ghost" aria-pressed="true" title="Toggle day / night">☾ Night</button>
-    <button id="musicBtn" class="pill ghost" aria-pressed="false" title="Ambient music">♪ Music</button>
-    <label class="pill ghost upload-label" title="Hang your own photo in the gallery">＋ Your photo<input id="uploadInput" type="file" accept="image/*" hidden></label>
+    <button id="autoWalk" class="pill" aria-pressed="false">▷&nbsp; Auto Walk</button>
     <span class="place">Paris / Online</span>
-    <button id="folioBtn" class="pill ghost" aria-label="Open acquisition folio">Folio <span id="folioCount" class="count" hidden>0</span></button>
   </div>
 </header>
 
 <div class="walk-controls" aria-label="Walk controls">
   <button id="walkBack" aria-label="Walk backward">←</button>
   <button id="walkFwd" aria-label="Walk forward">→</button>
-  <button id="zoomIn" aria-label="Zoom in">＋</button>
-  <button id="zoomOut" aria-label="Zoom out">−</button>
 </div>
 
-<section class="hero" aria-hidden="false">
-  <p class="eyebrow">Curated by Lumière · Winter Salon · <span id="plateLabel">Plate 01</span></p>
-  <h1>FORMS<br>OF LIGHT</h1>
-  <p class="hint">Drag or scroll through the salon</p>
+<section class="hero">
+  <p class="eyebrow">Curated by Maison Lune · Winter Salon · <span id="plateLabel">Plate 01</span></p>
+  <h1>FORMS OF LIGHT</h1>
   <button id="noteBtn" class="note-link">Read curatorial note →</button>
 </section>
+<p class="hint">Drag or scroll through the salon</p>
 
 <nav class="view-tabs" aria-label="View mode">
   <button id="tabSalon" class="tab active" aria-pressed="true">Salon</button>
   <button id="tabIndex" class="tab" aria-pressed="false">Index</button>
 </nav>
 
-<div id="loader" class="loader"><div class="loader-inner"><p class="brand">LUMIÈRE</p><div class="bar"><span></span></div><p class="loader-sub">Preparing the salon…</p></div></div>
+<div id="loader" class="loader"><div class="loader-inner"><p class="brand">MAISON LUNE</p><div class="bar"><span></span></div><p class="loader-sub">Preparing the salon…</p></div></div>
 
 <!-- Curatorial note -->
 <aside id="notePanel" class="panel" hidden aria-label="Curatorial note">
@@ -57,7 +57,7 @@
   <dl class="meta">
     <div><dt>Dates</dt><dd>15 Nov 2026 — 28 Feb 2027</dd></div>
     <div><dt>Venue</dt><dd>Paris Salon, 14 Rue de Turenne, 75004 Paris</dd></div>
-    <div><dt>Curator</dt><dd>Claire Delorme · Lumière</dd></div>
+    <div><dt>Curator</dt><dd>Claire Delorme · Maison Lune</dd></div>
     <div><dt>Works</dt><dd>Nine plates, five artists</dd></div>
   </dl>
 </aside>
@@ -71,7 +71,7 @@
   <p id="folioEmpty" class="folio-empty">No works selected yet. Walk the salon and acquire a plate to begin your folio.</p>
   <div class="folio-total"><span>Estimated total</span><strong id="folioTotal">€0</strong></div>
   <button id="requestBtn" class="acquire" disabled>Request private acquisition</button>
-  <p id="requestDone" class="request-done" hidden>Request received. Lumière will write to you privately to arrange viewing and terms.</p>
+  <p id="requestDone" class="request-done" hidden>Request received. Maison Lune will write to you privately to arrange viewing and terms.</p>
 </aside>
 
 <!-- Artwork dialog -->
@@ -92,7 +92,7 @@
           <div><dt>Medium</dt><dd id="dMedium"></dd></div>
           <div><dt>Dimensions</dt><dd id="dDims"></dd></div>
           <div><dt>Edition</dt><dd id="dEdition"></dd></div>
-          <div><dt>Provenance</dt><dd>Lumière · Paris Salon</dd></div>
+          <div><dt>Provenance</dt><dd>Maison Lune · Paris Salon</dd></div>
         </dl>
         <fieldset class="framing"><legend>Framing</legend>
           <label><input type="radio" name="frame" value="0" checked> Unframed <span>included</span></label>
@@ -122,6 +122,6 @@
   <div id="indexGrid" class="index-grid"></div>
 </section>
 
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
